@@ -53,6 +53,9 @@ int run_scheduler(Process *processes, size_t count,
                   const SchedulerPolicy *policy)
 {
     int time = 0;
+    size_t segment_process = count;
+    int segment_start = 0;
+    int segment_active = 0;
     int busy_ticks = 0;
     size_t last_process = count;
     int context_switches = 0;
@@ -90,13 +93,27 @@ last_process = running;
 }
         }
 
-        if (running == count) {
-            printf("t=%d IDLE\n", time);
-        } else {
-            printf("t=%d P%d\n", time, processes[running].pid);
-            processes[running].remaining--;
-            busy_ticks++;
-        }
+        if (!segment_active) {
+    printf("Gantt: | ");
+    segment_process = running;
+    segment_start = time;
+    segment_active = 1;
+} else if (segment_process != running) {
+    if (segment_process == count) {
+        printf("IDLE %d-%d | ", segment_start, time);
+    } else {
+        printf("P%d %d-%d | ",
+               processes[segment_process].pid, segment_start, time);
+    }
+
+    segment_process = running;
+    segment_start = time;
+}
+
+if (running != count) {
+    processes[running].remaining--;
+    busy_ticks++;
+}
         for (size_t i = 0; i < count; i++) {
     if (processes[i].state == READY) {
         processes[i].waiting++;
@@ -105,7 +122,16 @@ last_process = running;
 
         time++;
     }
-            double total_turnaround = 0;
+            
+    if (segment_active) {
+    if (segment_process == count) {
+        printf("IDLE %d-%d |\n", segment_start, time);
+    } else {
+        printf("P%d %d-%d |\n",
+               processes[segment_process].pid, segment_start, time);
+    }
+}
+    double total_turnaround = 0;
     double total_waiting = 0;
     double total_response = 0;
     
