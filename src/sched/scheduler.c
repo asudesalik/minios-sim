@@ -113,12 +113,12 @@ last_process = running;
 }
         }
 
-        if (!segment_active) {
+        if (!options->csv && !segment_active) {
     printf("Gantt: | ");
     segment_process = running;
     segment_start = time;
     segment_active = 1;
-} else if (segment_process != running) {
+} else if (!options->csv && segment_process != running) {
     if (segment_process == count) {
         printf("IDLE %d-%d | ", segment_start, time);
     } else {
@@ -156,6 +156,35 @@ if (running != count) {
         printf("P%d %d-%d |\n",
                processes[segment_process].pid, segment_start, time);
     }
+}
+    if (options->csv) {
+    printf("pid,arrival,completion,turnaround,waiting,response\n");
+
+    int previous_pid = -1;
+
+    for (size_t row = 0; row < count; row++) {
+        size_t selected = count;
+
+        for (size_t i = 0; i < count; i++) {
+            if (processes[i].pid > previous_pid &&
+                (selected == count ||
+                 processes[i].pid < processes[selected].pid)) {
+                selected = i;
+            }
+        }
+
+        printf("P%d,%d,%d,%d,%d,%d\n",
+               processes[selected].pid,
+               processes[selected].arrival,
+               processes[selected].completion,
+               processes[selected].completion - processes[selected].arrival,
+               processes[selected].waiting,
+               processes[selected].first_dispatch - processes[selected].arrival);
+
+        previous_pid = processes[selected].pid;
+    }
+
+    return 0;
 }
     double total_turnaround = 0;
     double total_waiting = 0;

@@ -46,6 +46,8 @@ int main(int argc, char *argv[])
                 fprintf(stderr, "error: unknown scheduling algorithm\n");
                 return 1;
             }
+            } else if (strcmp(argv[i], "--csv") == 0) {
+                options.csv = 1;
             } else if (strcmp(argv[i], "-q") == 0 &&
            i + 1 < argc - 1) {
     char *end;
@@ -60,7 +62,7 @@ int main(int argc, char *argv[])
     }
 
     options.quantum = (int)value;
-    
+
         } else if (strcmp(argv[i], "--aging") == 0 &&
                    i + 1 < argc - 1) {
             char *end;
