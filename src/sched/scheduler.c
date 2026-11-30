@@ -74,7 +74,17 @@ int run_scheduler(Process *processes, size_t count,
         if (completed == count) {
             break;
         }
+        if (running != count && policy->should_preempt != NULL) {
+    size_t candidate = policy->pick_next(processes, count);
 
+    if (candidate != count &&
+        policy->should_preempt(&processes[running],
+                               &processes[candidate])) {
+        processes[running].state = READY;
+        processes[running].ready_order = next_order++;
+        running = count;
+    }
+}
         if (running == count) {
             running = policy->pick_next(processes, count);
 

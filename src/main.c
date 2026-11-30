@@ -16,6 +16,8 @@ if (strcmp(argv[3], "fcfs") == 0) {
     policy = &FCFS_POLICY;
 } else if (strcmp(argv[3], "sjf") == 0) {
     policy = &SJF_POLICY;
+} else if (strcmp(argv[3], "srtf") == 0) {
+    policy = &SRTF_POLICY;
 } else {
     fprintf(stderr, "error: unknown scheduling algorithm\n");
     return 1;

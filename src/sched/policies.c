@@ -50,3 +50,21 @@ const SchedulerPolicy SJF_POLICY = {
     .name = "sjf",
     .pick_next = pick_sjf
 };
+static int preempt_srtf(const Process *running, const Process *candidate)
+{
+    if (candidate->remaining != running->remaining) {
+        return candidate->remaining < running->remaining;
+    }
+
+    if (candidate->ready_order != running->ready_order) {
+        return candidate->ready_order < running->ready_order;
+    }
+
+    return candidate->pid < running->pid;
+}
+
+const SchedulerPolicy SRTF_POLICY = {
+    .name = "srtf",
+    .pick_next = pick_sjf,
+    .should_preempt = preempt_srtf
+};

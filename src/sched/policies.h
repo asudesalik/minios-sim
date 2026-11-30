@@ -5,5 +5,6 @@
 
 extern const SchedulerPolicy FCFS_POLICY;
 extern const SchedulerPolicy SJF_POLICY;
+extern const SchedulerPolicy SRTF_POLICY;
 
 #endif
