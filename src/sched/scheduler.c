@@ -54,6 +54,7 @@ int run_scheduler(Process *processes, size_t count,
                   const SchedulerOptions *options)
 {
     int time = 0;
+    int quantum_used = 0;
     size_t segment_process = count;
     int segment_start = 0;
     int segment_active = 0;
@@ -75,6 +76,13 @@ int run_scheduler(Process *processes, size_t count,
         if (completed == count) {
             break;
         }
+        if (running != count &&
+    policy->uses_quantum &&
+    quantum_used >= options->quantum) {
+    processes[running].state = READY;
+    processes[running].ready_order = next_order++;
+    running = count;
+}
         if (running != count && policy->should_preempt != NULL) {
     size_t candidate = policy->pick_next(processes, count);
 
@@ -96,6 +104,7 @@ int run_scheduler(Process *processes, size_t count,
 
 last_process = running;
     processes[running].state = RUNNING;
+    quantum_used = 0;
 
     if (!processes[running].has_started) {
         processes[running].first_dispatch = time;
@@ -124,6 +133,7 @@ last_process = running;
 if (running != count) {
     processes[running].remaining--;
     busy_ticks++;
+    quantum_used++;
 }
         for (size_t i = 0; i < count; i++) {
     if (processes[i].state == READY) {

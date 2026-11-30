@@ -39,11 +39,28 @@ int main(int argc, char *argv[])
             } else if (strcmp(argv[i], "srtf") == 0) {
                 policy = &SRTF_POLICY;
             } else if (strcmp(argv[i], "prio") == 0) {
-                policy = &PRIORITY_POLICY;
+            policy = &PRIORITY_POLICY;
+            } else if (strcmp(argv[i], "rr") == 0) {
+            policy = &RR_POLICY;
             } else {
                 fprintf(stderr, "error: unknown scheduling algorithm\n");
                 return 1;
             }
+            } else if (strcmp(argv[i], "-q") == 0 &&
+           i + 1 < argc - 1) {
+    char *end;
+    i++;
+    errno = 0;
+    long value = strtol(argv[i], &end, 10);
+
+    if (errno != 0 || end == argv[i] || *end != '\0' ||
+        value <= 0 || value > INT_MAX) {
+        fprintf(stderr, "error: invalid quantum\n");
+        return 1;
+    }
+
+    options.quantum = (int)value;
+    
         } else if (strcmp(argv[i], "--aging") == 0 &&
                    i + 1 < argc - 1) {
             char *end;

@@ -7,6 +7,7 @@ typedef struct {
     const char *name;
     size_t (*pick_next)(const Process *processes, size_t count);
     int (*should_preempt)(const Process *running, const Process *candidate);
+    int uses_quantum;
 } SchedulerPolicy;
 typedef struct {
     int quantum;

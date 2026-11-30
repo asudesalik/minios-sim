@@ -108,3 +108,8 @@ const SchedulerPolicy PRIORITY_POLICY = {
     .pick_next = pick_priority,
     .should_preempt = preempt_priority
 };
+const SchedulerPolicy RR_POLICY = {
+    .name = "rr",
+    .pick_next = pick_fcfs,
+    .uses_quantum = 1
+};
