@@ -4,5 +4,6 @@
 #include "scheduler.h"
 
 extern const SchedulerPolicy FCFS_POLICY;
+extern const SchedulerPolicy SJF_POLICY;
 
 #endif

@@ -7,12 +7,19 @@ int main(int argc, char *argv[])
 {
     if (argc != 5 ||
         strcmp(argv[1], "sched") != 0 ||
-        strcmp(argv[2], "-a") != 0 ||
-        strcmp(argv[3], "fcfs") != 0) {
-        fprintf(stderr, "error: usage: ./minios sched -a fcfs FILE\n");
-        return 1;
+        strcmp(argv[2], "-a") != 0) {
+        fprintf(stderr, "error: usage: ./minios sched -a fcfs|sjf FILE\n");
     }
+    const SchedulerPolicy *policy = NULL;
 
+if (strcmp(argv[3], "fcfs") == 0) {
+    policy = &FCFS_POLICY;
+} else if (strcmp(argv[3], "sjf") == 0) {
+    policy = &SJF_POLICY;
+} else {
+    fprintf(stderr, "error: unknown scheduling algorithm\n");
+    return 1;
+}
     Process *processes = NULL;
     size_t count = 0;
 
@@ -30,7 +37,7 @@ int main(int argc, char *argv[])
         printf("\n");
     }
 
-    int result = run_scheduler(processes, count, &FCFS_POLICY);
+    int result = run_scheduler(processes, count, policy);
 free_processes(processes, count);
 return result;
 }
