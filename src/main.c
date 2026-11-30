@@ -1,45 +1,84 @@
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
-#include "sched/input.h"
+#include <stdlib.h>
 #include <string.h>
+#include "sched/input.h"
 #include "sched/policies.h"
 
 int main(int argc, char *argv[])
 {
-    if (argc != 5 ||
-        strcmp(argv[1], "sched") != 0 ||
-        strcmp(argv[2], "-a") != 0) {
-        fprintf(stderr, "error: usage: ./minios sched -a fcfs|sjf FILE\n");
-    }
-    const SchedulerPolicy *policy = NULL;
-
-if (strcmp(argv[3], "fcfs") == 0) {
-    policy = &FCFS_POLICY;
-} else if (strcmp(argv[3], "sjf") == 0) {
-    policy = &SJF_POLICY;
-} else if (strcmp(argv[3], "srtf") == 0) {
-    policy = &SRTF_POLICY;
-} else {
-    fprintf(stderr, "error: unknown scheduling algorithm\n");
-    return 1;
-}
-    Process *processes = NULL;
-    size_t count = 0;
-
-    if (read_process_file(argv[4], &processes, &count) != 0) {
+    if (argc < 5 || strcmp(argv[1], "sched") != 0) {
+        fprintf(stderr, "error: usage: ./minios sched -a ALGORITHM [--aging N] FILE\n");
         return 1;
     }
 
-    printf("Loaded processes: %zu\n", count);
-    for (size_t i = 0; i < count; i++) {
-        printf("P%d arrival=%d priority=%d bursts:",
-               processes[i].pid, processes[i].arrival, processes[i].priority);
-        for (size_t j = 0; j < processes[i].burst_count; j++) {
-            printf(" %d", processes[i].bursts[j]);
+    SchedulerOptions options = {
+        .quantum = 4,
+        .switch_cost = 0,
+        .aging = 0,
+        .trace = 0,
+        .csv = 0
+    };
+
+    const SchedulerPolicy *policy = NULL;
+
+    for (int i = 2; i < argc - 1; i++) {
+        if (strcmp(argv[i], "-a") == 0 && i + 1 < argc - 1) {
+            if (policy != NULL) {
+                fprintf(stderr, "error: repeated algorithm option\n");
+                return 1;
+            }
+
+            i++;
+
+            if (strcmp(argv[i], "fcfs") == 0) {
+                policy = &FCFS_POLICY;
+            } else if (strcmp(argv[i], "sjf") == 0) {
+                policy = &SJF_POLICY;
+            } else if (strcmp(argv[i], "srtf") == 0) {
+                policy = &SRTF_POLICY;
+            } else if (strcmp(argv[i], "prio") == 0) {
+                policy = &PRIORITY_POLICY;
+            } else {
+                fprintf(stderr, "error: unknown scheduling algorithm\n");
+                return 1;
+            }
+        } else if (strcmp(argv[i], "--aging") == 0 &&
+                   i + 1 < argc - 1) {
+            char *end;
+            i++;
+            errno = 0;
+            long value = strtol(argv[i], &end, 10);
+
+            if (errno != 0 || end == argv[i] || *end != '\0' ||
+                value <= 0 || value > INT_MAX || options.aging != 0) {
+                fprintf(stderr, "error: invalid aging interval\n");
+                return 1;
+            }
+
+            options.aging = (int)value;
+        } else {
+            fprintf(stderr, "error: invalid scheduling option\n");
+            return 1;
         }
-        printf("\n");
     }
 
-    int result = run_scheduler(processes, count, policy);
-free_processes(processes, count);
-return result;
+    if (policy == NULL ||
+        (options.aging > 0 && policy != &PRIORITY_POLICY)) {
+        fprintf(stderr, "error: select an algorithm; aging requires prio\n");
+        return 1;
+    }
+
+    Process *processes = NULL;
+    size_t count = 0;
+
+    if (read_process_file(argv[argc - 1], &processes, &count) != 0) {
+        return 1;
+    }
+
+    int result = run_scheduler(processes, count, policy, &options);
+
+    free_processes(processes, count);
+    return result;
 }

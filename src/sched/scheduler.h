@@ -8,8 +8,15 @@ typedef struct {
     size_t (*pick_next)(const Process *processes, size_t count);
     int (*should_preempt)(const Process *running, const Process *candidate);
 } SchedulerPolicy;
-
+typedef struct {
+    int quantum;
+    int switch_cost;
+    int aging;
+    int trace;
+    int csv;
+} SchedulerOptions;
 int run_scheduler(Process *processes, size_t count,
-                  const SchedulerPolicy *policy);
+                  const SchedulerPolicy *policy,
+                  const SchedulerOptions *options);
 
 #endif

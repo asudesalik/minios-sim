@@ -68,3 +68,43 @@ const SchedulerPolicy SRTF_POLICY = {
     .pick_next = pick_sjf,
     .should_preempt = preempt_srtf
 };
+static size_t pick_priority(const Process *processes, size_t count)
+{
+    size_t selected = count;
+
+    for (size_t i = 0; i < count; i++) {
+        if (processes[i].state != READY) {
+            continue;
+        }
+
+        if (selected == count ||
+            processes[i].priority < processes[selected].priority ||
+            (processes[i].priority == processes[selected].priority &&
+             (processes[i].ready_order < processes[selected].ready_order ||
+              (processes[i].ready_order == processes[selected].ready_order &&
+               processes[i].pid < processes[selected].pid)))) {
+            selected = i;
+        }
+    }
+
+    return selected;
+}
+
+static int preempt_priority(const Process *running, const Process *candidate)
+{
+    if (candidate->priority != running->priority) {
+        return candidate->priority < running->priority;
+    }
+
+    if (candidate->ready_order != running->ready_order) {
+        return candidate->ready_order < running->ready_order;
+    }
+
+    return candidate->pid < running->pid;
+}
+
+const SchedulerPolicy PRIORITY_POLICY = {
+    .name = "prio",
+    .pick_next = pick_priority,
+    .should_preempt = preempt_priority
+};

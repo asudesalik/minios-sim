@@ -50,7 +50,8 @@ static int finish_cpu_burst(Process *process, int time)
     return 0;
 }
 int run_scheduler(Process *processes, size_t count,
-                  const SchedulerPolicy *policy)
+                  const SchedulerPolicy *policy,
+                  const SchedulerOptions *options)
 {
     int time = 0;
     size_t segment_process = count;
@@ -127,6 +128,11 @@ if (running != count) {
         for (size_t i = 0; i < count; i++) {
     if (processes[i].state == READY) {
         processes[i].waiting++;
+        if (options->aging > 0 &&
+    processes[i].waiting % options->aging == 0 &&
+    processes[i].priority > 0) {
+    processes[i].priority--;
+}
     }
 }
 
