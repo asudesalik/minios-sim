@@ -1,7 +1,7 @@
 CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra -pthread
 
-.PHONY: all clean test
+.PHONY: all clean test asan tsan
 
 all: minios
 
@@ -11,3 +11,10 @@ clean:
 	rm -f minios
 test: minios
 	sh tests/run_tests.sh
+asan:
+	$(MAKE) clean
+	$(MAKE) CFLAGS="-std=c11 -Wall -Wextra -pthread -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer"
+
+tsan:
+	$(MAKE) clean
+	$(MAKE) CFLAGS="-std=c11 -Wall -Wextra -pthread -g -O1 -fsanitize=thread"
