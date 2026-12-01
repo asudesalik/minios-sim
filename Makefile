@@ -1,7 +1,7 @@
 CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra -pthread
 
-.PHONY: all clean
+.PHONY: all clean test
 
 all: minios
 
@@ -9,3 +9,5 @@ minios: src/main.c src/sched/input.c src/sched/policies.c src/sched/input.h src/
 	$(CC) $(CFLAGS) src/main.c src/sched/input.c src/sched/policies.c src/sched/scheduler.c -o minios 
 clean:
 	rm -f minios
+test: minios
+	sh tests/run_tests.sh

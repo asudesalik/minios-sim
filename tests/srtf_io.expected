@@ -1,0 +1,4 @@
+pid,arrival,completion,turnaround,waiting,response
+P1,0,15,15,5,0
+P2,1,5,4,1,0
+P3,2,8,6,0,0
