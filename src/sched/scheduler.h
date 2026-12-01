@@ -15,6 +15,7 @@ typedef struct {
     int aging;
     int trace;
     int csv;
+    int compare;
 } SchedulerOptions;
 int run_scheduler(Process *processes, size_t count,
                   const SchedulerPolicy *policy,

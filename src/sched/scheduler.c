@@ -141,12 +141,13 @@ int run_scheduler(Process *processes, size_t count,
             }
         }
 
-        if (!options->csv && !segment_active) {
+        if (!options->csv && !options->compare && !segment_active) {
     printf("Gantt: | ");
     segment_process = running;
     segment_start = time;
     segment_active = 1;
-} else if (!options->csv && segment_process != running) {
+} else if (!options->csv && !options->compare &&
+           segment_process != running) {
     if (segment_process == count) {
         printf("IDLE %d-%d | ", segment_start, time);
     } else {
@@ -186,6 +187,28 @@ if (running != count) {
         printf("P%d %d-%d |\n",
                processes[segment_process].pid, segment_start, time);
     }
+}
+    if (options->compare) {
+    double turnaround_sum = 0;
+    double waiting_sum = 0;
+    double response_sum = 0;
+
+    for (size_t i = 0; i < count; i++) {
+        turnaround_sum += processes[i].completion - processes[i].arrival;
+        waiting_sum += processes[i].waiting;
+        response_sum += processes[i].first_dispatch - processes[i].arrival;
+    }
+
+    printf("%s %.2f %.2f %.2f %.2f %.2f %d\n",
+           policy->name,
+           turnaround_sum / count,
+           waiting_sum / count,
+           response_sum / count,
+           time > 0 ? 100.0 * busy_ticks / time : 0.0,
+           time > 0 ? 100.0 * count / time : 0.0,
+           context_switches);
+
+    return 0;
 }
     if (options->csv) {
     printf("pid,arrival,completion,turnaround,waiting,response\n");

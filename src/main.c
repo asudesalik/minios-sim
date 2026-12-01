@@ -8,7 +8,7 @@
 
 int main(int argc, char *argv[])
 {
-    if (argc < 5 || strcmp(argv[1], "sched") != 0) {
+    if (argc < 4 || strcmp(argv[1], "sched") != 0) {
         fprintf(stderr, "error: usage: ./minios sched -a ALGORITHM [--aging N] FILE\n");
         return 1;
     }
@@ -46,6 +46,8 @@ int main(int argc, char *argv[])
                 fprintf(stderr, "error: unknown scheduling algorithm\n");
                 return 1;
             }
+            } else if (strcmp(argv[i], "--compare") == 0) {
+    options.compare = 1;
             } else if (strcmp(argv[i], "--csv") == 0) {
                 options.csv = 1;
             } else if (strcmp(argv[i], "--trace") == 0) {
@@ -99,12 +101,42 @@ int main(int argc, char *argv[])
         }
     }
 
-    if (policy == NULL ||
-        (options.aging > 0 && policy != &PRIORITY_POLICY)) {
+    if ((!options.compare && policy == NULL) ||
+    (options.compare &&
+     (policy != NULL || options.csv || options.trace || options.aging > 0)) ||
+    (options.aging > 0 && policy != &PRIORITY_POLICY)) {
         fprintf(stderr, "error: select an algorithm; aging requires prio\n");
         return 1;
     }
+    if (options.compare) {
+    const SchedulerPolicy *policies[] = {
+        &FCFS_POLICY,
+        &SJF_POLICY,
+        &SRTF_POLICY,
+        &PRIORITY_POLICY,
+        &RR_POLICY
+    };
 
+    printf("Algorithm Turnaround Waiting Response CPU%% Throughput Switches\n");
+
+    for (size_t i = 0; i < 5; i++) {
+        Process *items = NULL;
+        size_t item_count = 0;
+
+        if (read_process_file(argv[argc - 1], &items, &item_count) != 0) {
+            return 1;
+        }
+
+        int status = run_scheduler(items, item_count, policies[i], &options);
+        free_processes(items, item_count);
+
+        if (status != 0) {
+            return status;
+        }
+    }
+
+    return 0;
+}
     Process *processes = NULL;
     size_t count = 0;
 
