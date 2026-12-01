@@ -48,6 +48,8 @@ int main(int argc, char *argv[])
             }
             } else if (strcmp(argv[i], "--csv") == 0) {
                 options.csv = 1;
+            } else if (strcmp(argv[i], "--trace") == 0) {
+                    options.trace = 1;
             } else if (strcmp(argv[i], "-q") == 0 &&
            i + 1 < argc - 1) {
     char *end;

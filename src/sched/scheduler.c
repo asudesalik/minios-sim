@@ -1,8 +1,25 @@
 #include <stdio.h>
 #include "scheduler.h"
 
+static void change_state(Process *process, ProcessState next,
+                         int time, const SchedulerOptions *options)
+{
+    const char *names[] = {
+        "NEW", "READY", "RUNNING", "WAITING", "TERMINATED"
+    };
+
+    if (options->trace && process->state != next) {
+        fprintf(stderr, "t=%d P%d %s -> %s\n",
+                time, process->pid,
+                names[process->state], names[next]);
+    }
+
+    process->state = next;
+}
+
 static void admit_ready(Process *processes, size_t count,
-                        int time, size_t *next_order)
+                        int time, size_t *next_order,
+                        const SchedulerOptions *options)
 {
     while (1) {
         size_t selected = count;
@@ -28,19 +45,20 @@ static void admit_ready(Process *processes, size_t count,
             break;
         }
 
-        processes[selected].state = READY;
+        change_state(&processes[selected], READY, time, options);
         processes[selected].ready_order = (*next_order)++;
     }
 }
-static int finish_cpu_burst(Process *process, int time)
+static int finish_cpu_burst(Process *process, int time,
+                            const SchedulerOptions *options)
 {
     if (process->current_burst + 1 == process->burst_count) {
-        process->state = TERMINATED;
+        change_state(process, TERMINATED, time, options);
         process->completion = time;
         return 1;
     }
 
-    process->state = WAITING;
+    change_state(process, WAITING, time, options);
     process->io_complete =
         time + process->bursts[process->current_burst + 1];
 
@@ -66,10 +84,10 @@ int run_scheduler(Process *processes, size_t count,
     size_t next_order = 0;
 
     while (completed < count) {
-        admit_ready(processes, count, time, &next_order);
+        admit_ready(processes, count, time, &next_order, options);
 
         if (running != count && processes[running].remaining == 0) {
-            completed += finish_cpu_burst(&processes[running], time);
+            completed += finish_cpu_burst(&processes[running], time, options);
             running = count;
         }
 
@@ -79,7 +97,7 @@ int run_scheduler(Process *processes, size_t count,
         if (running != count &&
     policy->uses_quantum &&
     quantum_used >= options->quantum) {
-    processes[running].state = READY;
+    change_state(&processes[running], READY, time, options);
     processes[running].ready_order = next_order++;
     running = count;
 }
@@ -103,7 +121,7 @@ int run_scheduler(Process *processes, size_t count,
 }
 
 last_process = running;
-    processes[running].state = RUNNING;
+    change_state(&processes[running], RUNNING, time, options);
     quantum_used = 0;
 
     if (!processes[running].has_started) {
