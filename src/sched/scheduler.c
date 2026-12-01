@@ -73,6 +73,8 @@ int run_scheduler(Process *processes, size_t count,
 {
     int time = 0;
     int quantum_used = 0;
+    int switch_remaining = 0;
+    size_t pending_process = count;
     size_t segment_process = count;
     int segment_start = 0;
     int segment_active = 0;
@@ -112,23 +114,31 @@ int run_scheduler(Process *processes, size_t count,
         running = count;
     }
 }
-        if (running == count) {
-            running = policy->pick_next(processes, count);
+                if (running == count) {
+            if (pending_process == count) {
+                pending_process = policy->pick_next(processes, count);
 
-            if (running != count) {
-                if (last_process != count && last_process != running) {
-    context_switches++;
-}
+                if (pending_process != count &&
+                    last_process != count &&
+                    last_process != pending_process) {
+                    context_switches++;
+                    switch_remaining = options->switch_cost;
+                }
+            }
 
-last_process = running;
-    change_state(&processes[running], RUNNING, time, options);
-    quantum_used = 0;
+            if (pending_process != count && switch_remaining == 0) {
+                running = pending_process;
+                pending_process = count;
+                last_process = running;
 
-    if (!processes[running].has_started) {
-        processes[running].first_dispatch = time;
-        processes[running].has_started = 1;
-    }
-}
+                change_state(&processes[running], RUNNING, time, options);
+                quantum_used = 0;
+
+                if (!processes[running].has_started) {
+                    processes[running].first_dispatch = time;
+                    processes[running].has_started = 1;
+                }
+            }
         }
 
         if (!options->csv && !segment_active) {
@@ -163,7 +173,9 @@ if (running != count) {
 }
     }
 }
-
+        if (switch_remaining > 0) {
+    switch_remaining--;
+}
         time++;
     }
             

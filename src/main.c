@@ -50,6 +50,20 @@ int main(int argc, char *argv[])
                 options.csv = 1;
             } else if (strcmp(argv[i], "--trace") == 0) {
                     options.trace = 1;
+                    } else if (strcmp(argv[i], "-c") == 0 &&
+           i + 1 < argc - 1) {
+    char *end;
+    i++;
+    errno = 0;
+    long value = strtol(argv[i], &end, 10);
+
+    if (errno != 0 || end == argv[i] || *end != '\0' ||
+        value < 0 || value > INT_MAX) {
+        fprintf(stderr, "error: invalid context switch cost\n");
+        return 1;
+    }
+
+    options.switch_cost = (int)value;
             } else if (strcmp(argv[i], "-q") == 0 &&
            i + 1 < argc - 1) {
     char *end;
