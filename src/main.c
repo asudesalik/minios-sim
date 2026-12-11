@@ -5,9 +5,48 @@
 #include <string.h>
 #include "sched/input.h"
 #include "sched/policies.h"
+#include "sync/race.h"
 
 int main(int argc, char *argv[])
 {
+        if (argc >= 3 && strcmp(argv[1], "sync") == 0 &&
+        strcmp(argv[2], "race") == 0) {
+        int thread_count = 0;
+        long increments = 0;
+        int unsafe = 0;
+
+        for (int i = 3; i < argc; i++) {
+            if (strcmp(argv[i], "--unsafe") == 0 && !unsafe) {
+                unsafe = 1;
+            } else if ((strcmp(argv[i], "-t") == 0 ||
+                        strcmp(argv[i], "-n") == 0) &&
+                       i + 1 < argc) {
+                int is_threads = strcmp(argv[i], "-t") == 0;
+                char *end;
+                errno = 0;
+                long value = strtol(argv[++i], &end, 10);
+
+                if (errno != 0 || end == argv[i] || *end != '\0' ||
+                    value < 1 ||
+                    (is_threads && (value > 63 || thread_count != 0)) ||
+                    (!is_threads && increments != 0)) {
+                    fprintf(stderr, "error: invalid race option value\n");
+                    return 1;
+                }
+
+                if (is_threads) {
+                    thread_count = (int)value;
+                } else {
+                    increments = value;
+                }
+            } else {
+                fprintf(stderr, "error: invalid race option\n");
+                return 1;
+            }
+        }
+
+        return run_race(thread_count, increments, unsafe);
+    }
     if (argc < 4 || strcmp(argv[1], "sched") != 0) {
         fprintf(stderr, "error: usage: ./minios sched -a ALGORITHM [--aging N] FILE\n");
         return 1;
