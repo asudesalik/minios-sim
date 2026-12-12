@@ -7,9 +7,71 @@
 #include "sched/policies.h"
 #include "sync/race.h"
 #include "sync/pc.h"
+#include "sync/philo.h"
 
 int main(int argc, char *argv[])
 {
+        if (argc >= 3 && strcmp(argv[1], "sync") == 0 &&
+        strcmp(argv[2], "philo") == 0) {
+        int philosophers = 0;
+        int meals = 0;
+        const char *strategy = NULL;
+        unsigned int seed = 1;
+        int seed_given = 0;
+
+        for (int i = 3; i < argc; i++) {
+            if (strcmp(argv[i], "--strategy") == 0) {
+                if (strategy != NULL || i + 1 >= argc) {
+                    fprintf(stderr, "error: missing or repeated strategy\n");
+                    return 1;
+                }
+
+                strategy = argv[++i];
+                continue;
+            }
+
+            int *target = NULL;
+            int is_seed = strcmp(argv[i], "--seed") == 0;
+
+            if (strcmp(argv[i], "-n") == 0) {
+                target = &philosophers;
+            } else if (strcmp(argv[i], "-m") == 0) {
+                target = &meals;
+            } else if (!is_seed) {
+                fprintf(stderr, "error: unknown philosopher option\n");
+                return 1;
+            }
+
+            if (i + 1 >= argc ||
+                (is_seed && seed_given) ||
+                (target != NULL && *target != 0)) {
+                fprintf(stderr, "error: missing or repeated philosopher option\n");
+                return 1;
+            }
+
+            char *end;
+            const char *text = argv[++i];
+            errno = 0;
+            unsigned long value = strtoul(text, &end, 10);
+
+            if (errno != 0 || end == text || *end != '\0' ||
+                text[0] == '-' ||
+                (is_seed && value > UINT_MAX) ||
+                (!is_seed && (value == 0 || value > INT_MAX))) {
+                fprintf(stderr, "error: invalid philosopher option value\n");
+                return 1;
+            }
+
+            if (is_seed) {
+                seed = (unsigned int)value;
+                seed_given = 1;
+            } else {
+                *target = (int)value;
+            }
+        }
+
+        return run_philo(philosophers, meals, strategy, seed);
+    }
         if (argc >= 3 && strcmp(argv[1], "sync") == 0 &&
         strcmp(argv[2], "pc") == 0) {
         int producers = 0;
