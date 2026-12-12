@@ -5,8 +5,8 @@ CFLAGS = -std=c11 -Wall -Wextra -pthread
 
 all: minios
 
-minios: src/main.c src/sched/input.c src/sched/policies.c src/sched/input.h src/sched/process.h src/sched/policies.h src/sched/scheduler.h src/sched/scheduler.c src/sync/race.c src/sync/race.h
-	$(CC) $(CFLAGS) src/main.c src/sched/input.c src/sched/policies.c src/sched/scheduler.c src/sync/race.c -o minios
+minios: src/main.c src/sched/input.c src/sched/policies.c src/sched/input.h src/sched/process.h src/sched/policies.h src/sched/scheduler.h src/sched/scheduler.c src/sync/race.c src/sync/race.h src/sync/csem.c src/sync/csem.h src/sync/pc.c src/sync/pc.h
+	$(CC) $(CFLAGS) src/main.c src/sched/input.c src/sched/policies.c src/sched/scheduler.c src/sync/race.c src/sync/csem.c src/sync/pc.c -o minios
 clean:
 	rm -f minios
 test: minios

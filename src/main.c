@@ -6,9 +6,66 @@
 #include "sched/input.h"
 #include "sched/policies.h"
 #include "sync/race.h"
+#include "sync/pc.h"
 
 int main(int argc, char *argv[])
 {
+        if (argc >= 3 && strcmp(argv[1], "sync") == 0 &&
+        strcmp(argv[2], "pc") == 0) {
+        int producers = 0;
+        int consumers = 0;
+        int capacity = 0;
+        int items = 0;
+        unsigned int seed = 1;
+        int seed_given = 0;
+
+        for (int i = 3; i < argc; i++) {
+            int *target = NULL;
+            int is_seed = strcmp(argv[i], "--seed") == 0;
+
+            if (strcmp(argv[i], "-p") == 0) {
+                target = &producers;
+            } else if (strcmp(argv[i], "-c") == 0) {
+                target = &consumers;
+            } else if (strcmp(argv[i], "-b") == 0) {
+                target = &capacity;
+            } else if (strcmp(argv[i], "-n") == 0) {
+                target = &items;
+            } else if (!is_seed) {
+                fprintf(stderr, "error: unknown pc option\n");
+                return 1;
+            }
+
+            if (i + 1 >= argc ||
+                (is_seed && seed_given) ||
+                (target != NULL && *target != 0)) {
+                fprintf(stderr, "error: missing or repeated pc option\n");
+                return 1;
+            }
+
+            char *end;
+            const char *text = argv[++i];
+            errno = 0;
+            unsigned long value = strtoul(text, &end, 10);
+
+            if (errno != 0 || end == text || *end != '\0' ||
+                text[0] == '-' ||
+                (is_seed && value > UINT_MAX) ||
+                (!is_seed && (value == 0 || value > INT_MAX))) {
+                fprintf(stderr, "error: invalid pc option value\n");
+                return 1;
+            }
+
+            if (is_seed) {
+                seed = (unsigned int)value;
+                seed_given = 1;
+            } else {
+                *target = (int)value;
+            }
+        }
+
+        return run_pc(producers, consumers, capacity, items, seed);
+    }
         if (argc >= 3 && strcmp(argv[1], "sync") == 0 &&
         strcmp(argv[2], "race") == 0) {
         int thread_count = 0;
