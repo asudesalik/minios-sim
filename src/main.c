@@ -8,9 +8,63 @@
 #include "sync/race.h"
 #include "sync/pc.h"
 #include "sync/philo.h"
+#include "sync/rw.h"
 
 int main(int argc, char *argv[])
 {
+        if (argc >= 3 && strcmp(argv[1], "sync") == 0 &&
+        strcmp(argv[2], "rw") == 0) {
+        int readers = 0;
+        int writers = 0;
+        int operations = 0;
+        unsigned int seed = 1;
+        int seed_given = 0;
+
+        for (int i = 3; i < argc; i++) {
+            int *target = NULL;
+            int is_seed = strcmp(argv[i], "--seed") == 0;
+
+            if (strcmp(argv[i], "-r") == 0) {
+                target = &readers;
+            } else if (strcmp(argv[i], "-w") == 0) {
+                target = &writers;
+            } else if (strcmp(argv[i], "-n") == 0) {
+                target = &operations;
+            } else if (!is_seed) {
+                fprintf(stderr, "error: unknown reader-writer option\n");
+                return 1;
+            }
+
+            if (i + 1 >= argc ||
+                (is_seed && seed_given) ||
+                (target != NULL && *target != 0)) {
+                fprintf(stderr, "error: missing or repeated reader-writer option\n");
+                return 1;
+            }
+
+            char *end;
+            const char *text = argv[++i];
+            errno = 0;
+            unsigned long value = strtoul(text, &end, 10);
+
+            if (errno != 0 || end == text || *end != '\0' ||
+                text[0] == '-' ||
+                (is_seed && value > UINT_MAX) ||
+                (!is_seed && (value == 0 || value > INT_MAX))) {
+                fprintf(stderr, "error: invalid reader-writer option value\n");
+                return 1;
+            }
+
+            if (is_seed) {
+                seed = (unsigned int)value;
+                seed_given = 1;
+            } else {
+                *target = (int)value;
+            }
+        }
+
+        return run_rw(readers, writers, operations, seed);
+    }
         if (argc >= 3 && strcmp(argv[1], "sync") == 0 &&
         strcmp(argv[2], "philo") == 0) {
         int philosophers = 0;
