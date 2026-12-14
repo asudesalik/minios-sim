@@ -388,10 +388,25 @@ static void destroy_philosophers(PhiloShared *shared)
     pthread_mutex_destroy(&shared->mutex);
     free_philo_arrays(shared);
 }
+typedef struct {
+    PhiloShared *shared;
+    int result;
+} PhiloWatchdog;
+
+static void *watchdog_action(void *argument)
+{
+    PhiloWatchdog *watchdog = argument;
+
+    watchdog->result = monitor_philosophers(watchdog->shared);
+
+    return NULL;
+}
+
 int run_philo(int philosophers, int meals,
+
               const char *strategy, unsigned int seed)
 {
-    if (philosophers < 2 || philosophers > 63 ||
+    if (philosophers < 2 || philosophers > 62 ||
         meals < 1 || meals > 10000 || strategy == NULL) {
         fprintf(stderr, "error: invalid philosopher options\n");
         return 1;
@@ -443,8 +458,22 @@ int run_philo(int philosophers, int meals,
         created++;
     }
 
-    if (result == 0) {
-        result = monitor_philosophers(&shared);
+        if (result == 0) {
+        pthread_t watchdog_thread;
+        PhiloWatchdog watchdog = {
+            .shared = &shared,
+            .result = 0
+        };
+
+        if (pthread_create(&watchdog_thread, NULL,
+                           watchdog_action, &watchdog) != 0) {
+            fprintf(stderr, "error: watchdog thread creation failed\n");
+            philo_stop(&shared);
+            result = 1;
+        } else {
+            pthread_join(watchdog_thread, NULL);
+            result = watchdog.result;
+        }
     }
 
     for (int i = 0; i < created; i++) {
