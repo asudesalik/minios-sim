@@ -11,9 +11,19 @@
 #include "sync/rw.h"
 #include "deadlock/banker.h"
 #include "deadlock/detect.h"
+#include "variant.h"
 
 int main(int argc, char *argv[])
 {
+        if (argc >= 2 && strcmp(argv[1], "variant") == 0) {
+        if (argc != 3 && argc != 4) {
+            fprintf(stderr,
+                    "error: usage: ./minios variant N [--workload|--refs]\n");
+            return 1;
+        }
+
+        return run_variant(argv[2], argc == 4 ? argv[3] : NULL);
+    }
                 if (argc >= 2 && strcmp(argv[1], "deadlock") == 0) {
                     if (argc == 4 && strcmp(argv[2], "bank") == 0) {
                         return run_banker(argv[3]);

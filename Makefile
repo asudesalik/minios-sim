@@ -5,8 +5,8 @@ CFLAGS = -std=c11 -Wall -Wextra -pthread
 
 all: minios
 
-minios: src/main.c src/sched/input.c src/sched/policies.c src/sched/input.h src/sched/process.h src/sched/policies.h src/sched/scheduler.h src/sched/scheduler.c src/sync/race.c src/sync/race.h src/sync/csem.c src/sync/csem.h src/sync/pc.c src/sync/pc.h src/sync/philo.c src/sync/philo.h src/sync/rw.c src/sync/rw.h src/deadlock/banker.c src/deadlock/banker.h src/deadlock/detect.c src/deadlock/detect.h
-	$(CC) $(CFLAGS) src/main.c src/sched/input.c src/sched/policies.c src/sched/scheduler.c src/sync/race.c src/sync/csem.c src/sync/pc.c src/sync/philo.c src/sync/rw.c src/deadlock/banker.c src/deadlock/detect.c -o minios
+minios: src/main.c src/sched/input.c src/sched/policies.c src/sched/input.h src/sched/process.h src/sched/policies.h src/sched/scheduler.h src/sched/scheduler.c src/sync/race.c src/sync/race.h src/sync/csem.c src/sync/csem.h src/sync/pc.c src/sync/pc.h src/sync/philo.c src/sync/philo.h src/sync/rw.c src/sync/rw.h src/deadlock/banker.c src/deadlock/banker.h src/deadlock/detect.c src/deadlock/detect.h src/variant.c src/variant.h
+	$(CC) $(CFLAGS) src/main.c src/sched/input.c src/sched/policies.c src/sched/scheduler.c src/sync/race.c src/sync/csem.c src/sync/pc.c src/sync/philo.c src/sync/rw.c src/deadlock/banker.c src/deadlock/detect.c src/variant.c -o minios
 	
 clean:
 	rm -f minios
