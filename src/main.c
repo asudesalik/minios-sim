@@ -17,6 +17,12 @@
 int main(int argc, char *argv[])
 {
         if (argc >= 3 && strcmp(argv[1], "sync") == 0 &&
+        (strcmp(argv[2], "rw") == 0 ||
+         strcmp(argv[2], "barber") == 0)) {
+        fprintf(stderr, "not implemented\n");
+        return 1;
+    }
+        if (argc >= 3 && strcmp(argv[1], "sync") == 0 &&
         strcmp(argv[2], "smokers") == 0) {
         int rounds = 0;
         unsigned int seed = 1;

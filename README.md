@@ -22,7 +22,7 @@ Individual operating systems course project written in C11.
 - PID-sorted CSV output
 - Comparison of all five algorithms
 - Configurable context switch cost
-- Forty automated regression checks across scheduling, synchronization, deadlocks and variant generation
+- Thirty-seven automated regression checks across scheduling, synchronization, deadlocks and variant generation
 
 All algorithms share one simulation loop and use separate scheduling policies.
 
@@ -122,7 +122,8 @@ places two different ingredients and wakes the worker holding the missing
 ingredient. The agent waits for completion before starting the next round.
 Assertions check ingredient selection, round order and totals.
 
-The rw command is an additional implementation, not the assigned variant:
+The unassigned synchronization commands rw and barber print
+"not implemented" to stderr and return exit code 1.
 
 ```sh
 ./minios sync rw -r 3 -w 2 -n 5 --seed 1
