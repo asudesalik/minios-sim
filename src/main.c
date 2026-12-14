@@ -12,9 +12,55 @@
 #include "deadlock/banker.h"
 #include "deadlock/detect.h"
 #include "variant.h"
+#include "sync/smokers.h"
 
 int main(int argc, char *argv[])
 {
+        if (argc >= 3 && strcmp(argv[1], "sync") == 0 &&
+        strcmp(argv[2], "smokers") == 0) {
+        int rounds = 0;
+        unsigned int seed = 1;
+        int seed_given = 0;
+
+        for (int i = 3; i < argc; i++) {
+            int is_rounds = strcmp(argv[i], "-n") == 0;
+            int is_seed = strcmp(argv[i], "--seed") == 0;
+
+            if (!is_rounds && !is_seed) {
+                fprintf(stderr, "error: unknown smokers option\n");
+                return 1;
+            }
+
+            if (i + 1 >= argc ||
+                (is_rounds && rounds != 0) ||
+                (is_seed && seed_given)) {
+                fprintf(stderr, "error: missing or repeated smokers option\n");
+                return 1;
+            }
+
+            char *end;
+            const char *text = argv[++i];
+            errno = 0;
+            unsigned long value = strtoul(text, &end, 10);
+
+            if (errno != 0 || end == text || *end != '\0' ||
+                text[0] == '-' ||
+                (is_seed && value > UINT_MAX) ||
+                (is_rounds && (value == 0 || value > 10000))) {
+                fprintf(stderr, "error: invalid smokers option value\n");
+                return 1;
+            }
+
+            if (is_seed) {
+                seed = (unsigned int)value;
+                seed_given = 1;
+            } else {
+                rounds = (int)value;
+            }
+        }
+
+        return run_smokers(rounds, seed);
+    }
         if (argc >= 2 && strcmp(argv[1], "variant") == 0) {
         if (argc != 3 && argc != 4) {
             fprintf(stderr,
