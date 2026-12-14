@@ -1,3 +1,4 @@
 /minios
 *.o
 .DS_Store
+*.dSYM/
