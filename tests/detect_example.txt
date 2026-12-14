@@ -1,0 +1,13 @@
+# Process count and resource type count
+2 2
+
+# Available
+0 0
+
+# Allocation: T0, T1
+1 0
+0 1
+
+# Request: T0, T1
+0 1
+1 0

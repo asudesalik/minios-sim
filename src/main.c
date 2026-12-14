@@ -10,15 +10,21 @@
 #include "sync/philo.h"
 #include "sync/rw.h"
 #include "deadlock/banker.h"
+#include "deadlock/detect.h"
 
 int main(int argc, char *argv[])
 {
-        if (argc >= 2 && strcmp(argv[1], "deadlock") == 0) {
-        if (argc == 4 && strcmp(argv[2], "bank") == 0) {
-            return run_banker(argv[3]);
+                if (argc >= 2 && strcmp(argv[1], "deadlock") == 0) {
+                    if (argc == 4 && strcmp(argv[2], "bank") == 0) {
+                        return run_banker(argv[3]);
         }
 
-        fprintf(stderr, "error: usage: ./minios deadlock bank FILE\n");
+        if (argc == 4 && strcmp(argv[2], "detect") == 0) {
+            return run_detect(argv[3]);
+        }
+
+        fprintf(stderr,
+                "error: usage: ./minios deadlock bank|detect FILE\n");
         return 1;
     }
         if (argc >= 3 && strcmp(argv[1], "sync") == 0 &&
