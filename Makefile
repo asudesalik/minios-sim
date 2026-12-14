@@ -13,6 +13,7 @@ test: minios
 	sh tests/run_tests.sh
 	sh tests/test_pc.sh
 	sh tests/test_philo.sh
+	sh tests/test_rw.sh
 asan:
 	$(MAKE) clean
 	$(MAKE) CFLAGS="-std=c11 -Wall -Wextra -pthread -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer"
